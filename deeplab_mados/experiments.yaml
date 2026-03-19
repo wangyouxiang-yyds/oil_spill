@@ -1,0 +1,117 @@
+# 實驗結果儲存的根目錄
+results_base_dir: '/mnt/backups/oil_dataset/deeplab_mados/DV6_IR/result-seg'
+# Excel 記錄檔的路徑 
+excel_log_path: '/mnt/backups/oil_dataset/deeplab_mados/DV6_IR/result_excel/result-seg_log.xlsx'
+
+# 要執行的實驗列表
+# experiments:
+#   - experiment_name: 'DV6_deeplabv3+_3class_full_flow'
+#     mode: 'train'
+#     run: False 
+#     base_model: 'None'
+#     architecture: 'deeplabv3+'
+#     architecture_cfg:
+#       torchvision_model: 'deeplabv3_resnet50'
+#       torchvision_weights: 'DEFAULT'
+#       num_classes: 3
+#       in_channels: 11
+#       target_class_index: 1  # 3類模式：background=0, oil=1, others=2
+#       names:                 
+#         0: 'Background'         # 統稱「非油汙」
+#         1: 'Oil'             # 目標「油汙」
+#         2: 'Others'          # 其他類別
+#       pixel_mapping:         # ★ 把所有不是油的東西都變成 0
+#         0: 0                 # 原本的 0 (純海水) -> 歸為「非油汙(0)」
+#         128: 1               # 原本的 128 (油汙) -> 目標「油汙(1)」
+#         255: 2               # 原本的 255 (其他干擾物) -> 也歸為「非油汙(0)」
+#     dataset:
+#       path: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset'
+    
+#     class_weights: [1.0, 5.0, 2.0] # 權重也要改成 3 個數字 (背景 1.0, 油汙 5.0, 其他 2.0)
+#     epochs: 400
+#     patience: 80
+#     imgsz: 256
+#     batch_size: 16
+#     workers: 8
+#     weight_decay: 0.05     # 提high正則化防止 overfitting
+#     warmup_epochs: 10       # 延長 warmup
+#     degrees: 0.0
+#     mosaic: 0.0
+#     lr0: 0.0002             # 稍微降低學習率
+#     lrf: 0.00001
+#     post_tests:
+#       - test_name: 'DV6_deeplabv3+_3class_full_flow_test'
+#         dataset:
+#           path: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset'
+#         reconstruction:
+#           enabled: True
+
+# # 重組評估配置
+# reconstruction:
+#   # 示例：使用訓練好的模型進行重組評估
+#   DV5_bgkp0_reconstruction_oil_vs_others:
+#     enabled: true          # 開關：true=執行重組評估, false=跳過
+#     model_path: '/mnt/backups/oil_dataset/deeplab_mados/DV6_IR/result-seg/20260315-221146_DV6_deeplabv3+_3class_full_flow/weights/best.pt' # 完整訓練 用這個{{DV6_deeplabv3+_3class_full_flow}}/weights/best.pt{{換名稱experiment_name}}
+#     test_image_dir: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset/images/test'
+#     original_data_root: '/mnt/backups/oil_dataset/new/DV6_IR_crop_quarter'
+#     num_classes: 3           # 0=oil, 1=others
+#     vis_alpha: 0.6          # 視覺化透明度
+#     image_size: 256         # 推理圖像大小
+#     device: 'cuda:0'        # 或 'cpu'
+
+
+
+
+experiments:
+  - experiment_name: 'DV6_deeplabv3+_2class'
+    mode: 'train'
+    run: false 
+    base_model: 'None'
+    architecture: 'deeplabv3+'
+    architecture_cfg:
+      torchvision_model: 'deeplabv3_resnet50'
+      torchvision_weights: 'DEFAULT'
+      num_classes: 2
+      in_channels: 11
+      target_class_index: 1  # 2類模式：background=0, oil=1
+      names:                 
+        0: 'Others'         # 統稱「非油汙」
+        1: 'Oil'             # 目標「油汙」
+      pixel_mapping:         # ★ 把所有不是油的東西都變成 0
+        0: 0                 # 原本的 0 (純海水) -> 歸為「非油汙(0)」
+        128: 1               # 原本的 128 (油汙) -> 目標「油汙(1)」
+        255: 0               # 原本的 255 (其他干擾物) -> 也歸為「非油汙(0)」
+    dataset:
+      path: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset'
+    
+    class_weights: [1.0, 5.0] # 權重也要改成 2 個數字 (背景 1.0, 油汙 5.0)
+    epochs: 400
+    patience: 80
+    imgsz: 256
+    batch_size: 16
+    workers: 8
+    weight_decay: 0.05     # 提high正則化防止 overfitting
+    warmup_epochs: 10       # 延長 warmup
+    degrees: 0.0
+    mosaic: 0.0
+    lr0: 0.0002             # 稍微降低學習率
+    lrf: 0.00001
+    post_tests:
+      - test_name: 'DV6_deeplabv3+_2class_test'
+        dataset:
+          path: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset'
+        reconstruction:
+          enabled: True
+
+# 重組評估配置
+reconstruction:
+  # 示例：使用訓練好的模型進行重組評估
+  DV5_bgkp0_reconstruction_oil_vs_others:
+    enabled: true          # 開關：true=執行重組評估, false=跳過
+    model_path: '/mnt/backups/oil_dataset/deeplab_mados/DV6_IR/result-seg/20260316-194142_DV6_deeplabv3+_2class/weights/best.pt' # 完整訓練 用這個{{DV6_deeplabv3+_2class}}/weights/best.pt{{換名稱experiment_name}}
+    test_image_dir: '/mnt/backups/oil_dataset/new/DV6_Patched_P256_O128_70_15_15_BGK0_ver2/dataset/images/test'
+    original_data_root: '/mnt/backups/oil_dataset/new/DV6_IR_crop_quarter'
+    num_classes: 2           # 0=oil, 1=others
+    vis_alpha: 0.6          # 視覺化透明度
+    image_size: 256         # 推理圖像大小
+    device: 'cuda:0'        # 或 'cpu
